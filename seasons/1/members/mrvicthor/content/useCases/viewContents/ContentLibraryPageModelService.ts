@@ -44,9 +44,7 @@ export function createContentLibraryPageModel(
     const searchResult = search
         ? visibleItems.filter(
               (item) =>
-                  item.title
-                      .toLowerCase()
-                      .includes(search.trim().toLowerCase()) ||
+                  item.title.toLowerCase().includes(search.toLowerCase()) ||
                   item.excerpt.toLowerCase().includes(search.toLowerCase()),
           )
         : visibleItems;

@@ -10,13 +10,12 @@ export const useSearch = () => {
     ) => {
         setSearch(e.target.value);
         const url = new URL(window.location.href);
-        if (e.target.value === '') {
+        if (e.target.value.trim() === '') {
             url.searchParams.delete('search');
         } else {
             url.searchParams.set('search', e.target.value);
         }
         window.history.replaceState(null, '', url.toString());
-        window.dispatchEvent(new Event('urlchange'));
     };
 
     return { search, handleSearch };

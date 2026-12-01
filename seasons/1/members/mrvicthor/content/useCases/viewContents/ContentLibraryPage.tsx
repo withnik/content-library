@@ -37,14 +37,14 @@ const ContentLibraryPage = ({ items }: Props) => {
                 </Heading>
                 <span aria-hidden="true" />
             </header>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <form className="flex flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between">
                 <SearchField search={search} handleSearch={handleSearch} />
                 <FilterDropdown
                     filterBy={filterParam ?? ''}
                     handleFilter={setFilter}
                     filterOptions={viewModel.filterOptions}
                 />
-            </div>
+            </form>
             {viewModel.items.length > 0 ? (
                 <ContentLibrary items={viewModel.items} />
             ) : (

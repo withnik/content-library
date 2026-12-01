@@ -8,7 +8,7 @@ type Props = {
 
 const FilterDropdown = ({ filterBy, handleFilter, filterOptions }: Props) => {
     return (
-        <div className="px-4">
+        <div className="">
             <ActionMenu>
                 <ActionMenu.Button size="large" className="my-2 w-37.5">
                     {filterBy === '' ? 'All types' : filterBy}
