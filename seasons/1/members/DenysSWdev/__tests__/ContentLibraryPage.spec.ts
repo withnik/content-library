@@ -49,7 +49,6 @@ test('see content library with item linking to their original source', async ({
     await expect(tabFromTitleClick).toHaveURL('https://xy.z/battle-tactics');
     await tabFromTitleClick.close();
 
-    await firstCard.getByRole('button').click();
     const [tabFromButtonClick] = await Promise.all([
         context.waitForEvent('page'),
         firstCard.getByRole('button').click(),
@@ -68,26 +67,27 @@ test('filter content library by type', async ({ mount }) => {
     });
     const cards = page.getByRole('listitem');
 
-    // Assert: the stored type drives the cards
-    await expect(cards).toHaveCount(1);
+    await test.step('see content of the stored type', async () => {
+        await expect(cards).toHaveCount(1);
+    });
 
-    await page
-        .getByRole('button', { name: 'masterclass', exact: true })
-        .click();
+    await test.step('see every type to choose from', async () => {
+        await page
+            .getByRole('button', { name: 'masterclass', exact: true })
+            .click();
+        await expect(page.getByRole('menuitemradio')).toHaveText([
+            'All types',
+            'lesson',
+            'masterclass',
+        ]);
+    });
 
-    // Assert: every type is offered
-    await expect(page.getByRole('menuitemradio')).toHaveText([
-        'All types',
-        'lesson',
-        'masterclass',
-    ]);
-
-    await page
-        .getByRole('menuitemradio', { name: 'All types', exact: true })
-        .click();
-
-    // Assert: "All types" brings every item back
-    await expect(cards).toHaveCount(2);
+    await test.step('see all content after choosing "All types"', async () => {
+        await page
+            .getByRole('menuitemradio', { name: 'All types', exact: true })
+            .click();
+        await expect(cards).toHaveCount(2);
+    });
 });
 
 test('search library content by title and excerpt', async ({ mount }) => {
@@ -116,30 +116,31 @@ test('search library content by title and excerpt', async ({ mount }) => {
     const searchInput = page.getByRole('searchbox', { name: 'Search content' });
     const cardTitles = page.getByRole('listitem').getByRole('heading');
 
-    // Assert: the stored query is restored and matches title or excerpt, newest first
-    await expect(searchInput).toHaveValue('act');
-    await expect(cardTitles).toHaveText([
-        'Shipping faster',
-        'Practical React patterns',
-    ]);
+    await test.step('see content found by the restored search query', async () => {
+        await expect(searchInput).toHaveValue('act');
+        await expect(cardTitles).toHaveText([
+            'Shipping faster',
+            'Practical React patterns',
+        ]);
+    });
 
-    await searchInput.fill('kubernetes');
+    await test.step('see the empty state when nothing matches', async () => {
+        await searchInput.fill('kubernetes');
+        await expect(page.getByRole('listitem')).toHaveCount(0);
+        await expect(
+            page.getByRole('heading', { name: 'No matching content' }),
+        ).toBeVisible();
+        await expect(
+            page.getByText('Try a different search term, or clear filters.'),
+        ).toBeVisible();
+    });
 
-    // Assert: nothing matches, so the empty state replaces the list
-    await expect(page.getByRole('listitem')).toHaveCount(0);
-    await expect(
-        page.getByRole('heading', { name: 'No matching content' }),
-    ).toBeVisible();
-    await expect(
-        page.getByText('Try a different search term, or clear filters.'),
-    ).toBeVisible();
-
-    await searchInput.clear();
-
-    // Assert: clearing the query brings every item back, newest first
-    await expect(cardTitles).toHaveText([
-        'Shipping faster',
-        'Testing basics',
-        'Practical React patterns',
-    ]);
+    await test.step('see all content after clearing the search', async () => {
+        await searchInput.clear();
+        await expect(cardTitles).toHaveText([
+            'Shipping faster',
+            'Testing basics',
+            'Practical React patterns',
+        ]);
+    });
 });
