@@ -20,7 +20,9 @@ export type TypeOption = { value: string; label: string };
 export type ContentLibraryViewModel = {
     title: string;
     types: TypeOption[];
+    selectedType: string;
     selectedTypeLabel: string;
+    searchQuery: string;
     items: {
         id: string;
         title: string;
@@ -83,7 +85,9 @@ export function createContentLibraryViewModel(
     return {
         title: 'Content Library',
         types: getTypeOptions(items, locale),
+        selectedType: criteria.type ?? ALL_TYPES,
         selectedTypeLabel: criteria.type || ALL_TYPES_LABEL,
+        searchQuery: criteria.search ?? '',
         items: sortNewestFirst(filterItems(items, criteria)).map((item) => ({
             id: item.id,
             title: item.title,

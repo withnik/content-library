@@ -6,9 +6,7 @@ import {
 import { usePersistentValue } from './persistentStorage/index.ts';
 
 export type LibraryContent = ContentLibraryViewModel & {
-    selectedType: string;
     selectType: (type: string) => void;
-    searchQuery: string;
     search: (query: string) => void;
 };
 
@@ -20,5 +18,5 @@ export function useLibraryContent(items: ContentItem[]): LibraryContent {
         search: searchQuery,
     });
 
-    return { ...model, selectedType, selectType, searchQuery, search };
+    return { ...model, selectType, search };
 }
