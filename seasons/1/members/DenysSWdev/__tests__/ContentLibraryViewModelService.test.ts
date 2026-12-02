@@ -139,4 +139,38 @@ describe('content library ViewModel', () => {
         // Assert: padded "ACT" matches inside the title "Practical" and the excerpt "action"
         expect(model.items.map((item) => item.id)).toEqual(['1', '2']);
     });
+
+    it('narrows content by type and search together', () => {
+        const items = [
+            buildContentItem({
+                id: '1',
+                type: 'lesson',
+                title: 'React hooks',
+                publishedAt: '2026-05-19',
+            }),
+            buildContentItem({
+                id: '2',
+                type: 'masterclass',
+                title: 'React at scale',
+                publishedAt: '2026-09-29',
+            }),
+            buildContentItem({
+                id: '3',
+                type: 'lesson',
+                title: 'Testing basics',
+                publishedAt: '2026-06-24',
+            }),
+            buildContentItem({
+                id: '4',
+                type: 'lesson',
+                excerpt: 'Build forms with React.',
+                publishedAt: '2026-07-01',
+            }),
+        ];
+        const criteria: Criteria = { type: 'lesson', search: 'react' };
+
+        const model = createContentLibraryViewModel(items, locale, criteria);
+
+        expect(model.items.map((item) => item.id)).toEqual(['4', '1']);
+    });
 });
