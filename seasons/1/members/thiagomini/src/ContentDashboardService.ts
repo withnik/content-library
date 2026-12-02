@@ -48,10 +48,13 @@ export function createContentDashboardViewModel(
     const typesAsSortedArray = [...types].toSorted();
     const searchQuery = (options.searchQuery ?? '').trim().toLowerCase();
 
+    const itemMatchesSearchQuery = (item: ContentItem) =>
+        item.title.trim().toLowerCase().includes(searchQuery) ||
+        item.excerpt.trim().toLowerCase().includes(searchQuery);
+
     const itemsMatchingFilters = (item: ContentItem) =>
         (selectedType === null || item.type === selectedType) &&
-        (item.title.trim().toLowerCase().includes(searchQuery) ||
-            item.excerpt.trim().toLowerCase().includes(searchQuery));
+        itemMatchesSearchQuery(item);
 
     return {
         selectedType,
