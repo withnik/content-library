@@ -13,7 +13,6 @@ import {
     createContentDashboardViewModel,
     type ContentItem,
 } from './ContentDashboardService';
-import { useSelectedContentType } from './useSelectedContentType';
 
 interface ContentDashboardProps {
     items: readonly ContentItem[];
@@ -21,14 +20,14 @@ interface ContentDashboardProps {
 }
 
 export function ContentDashboard({ items, locale }: ContentDashboardProps) {
-    const { selectedType, setSelectedType } = useSelectedContentType();
+    const [typeFilter, setTypeFilter] = useQueryState('type', parseAsString);
     const [searchQuery, setSearchQuery] = useQueryState(
         'search',
         parseAsString,
     );
     const viewModel = createContentDashboardViewModel(items, {
         locale,
-        selectedType,
+        selectedType: typeFilter,
         searchQuery,
     });
 
@@ -54,7 +53,7 @@ export function ContentDashboard({ items, locale }: ContentDashboardProps) {
                         block
                         value={viewModel.selectedType ?? ''}
                         onChange={(event) =>
-                            setSelectedType(event.target.value || null)
+                            setTypeFilter(event.target.value || null)
                         }
                     >
                         <option value="">All</option>
