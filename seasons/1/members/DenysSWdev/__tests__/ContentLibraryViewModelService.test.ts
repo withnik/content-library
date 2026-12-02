@@ -2,21 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
     ALL_TYPES,
     createContentLibraryViewModel,
-    type Criteria,
 } from '../src/ContentLibraryViewModelService.ts';
 import { buildContentItem } from './builders/buildContentItem.ts';
 
 const locale = 'en-US';
 
 describe('content library ViewModel', () => {
-    it('returns empty model when source data is unavailable', () => {
-        const viewModel = createContentLibraryViewModel([], locale);
+    it('is empty when there is no content', () => {
+        const model = createContentLibraryViewModel([], locale);
 
-        // Assert: nothing to show
-        expect(viewModel.items).toEqual([]);
+        expect(model.items).toEqual([]);
     });
 
-    it('returns model with items sorted newest first', () => {
+    it('sorts content in newest-first order', () => {
         const items = [
             buildContentItem({ id: '1', publishedAt: '2026-05-19' }),
             buildContentItem({ id: '2', publishedAt: '2026-09-29' }),
@@ -25,7 +23,6 @@ describe('content library ViewModel', () => {
 
         const model = createContentLibraryViewModel(items, locale);
 
-        // Assert: cards carry the display fields and a formatted date
         expect(model.items).toEqual([
             {
                 id: '2',
@@ -54,75 +51,82 @@ describe('content library ViewModel', () => {
         ]);
     });
 
-    it('returns model filtered by selected type preserving newest first sorting', () => {
+    describe('filtering', () => {
         const items = [
             buildContentItem({
                 id: '1',
-                type: 'lesson',
-                publishedAt: '2026-05-19',
+                type: 'masterclass',
+                title: 'React at scale',
+                publishedAt: '2026-09-29',
             }),
             buildContentItem({
                 id: '2',
-                type: 'masterclass',
-                publishedAt: '2026-09-29',
+                type: 'lesson',
+                title: 'React hooks',
+                publishedAt: '2026-05-19',
             }),
             buildContentItem({
                 id: '3',
                 type: 'lesson',
+                title: 'Testing basics',
                 publishedAt: '2026-06-24',
             }),
-        ];
-        const criteria: Criteria = { type: 'lesson' };
-
-        const model = createContentLibraryViewModel(items, locale, criteria);
-
-        // Assert: only lessons remain, newest first
-        expect(model.items.map((item) => item.id)).toEqual(['3', '1']);
-    });
-
-    it('does not filter when all types is selected', () => {
-        const items = [
             buildContentItem({
-                id: '1',
+                id: '4',
                 type: 'lesson',
-                publishedAt: '2026-05-19',
+                excerpt: 'Build forms with React.',
+                publishedAt: '2026-07-01',
             }),
-            buildContentItem({
-                id: '2',
-                type: 'masterclass',
-                publishedAt: '2026-09-29',
-            }),
-            buildContentItem({
-                id: '3',
+        ];
+
+        it('filters content by type', () => {
+            const model = createContentLibraryViewModel(items, locale, {
                 type: 'lesson',
-                publishedAt: '2026-06-24',
-            }),
-        ];
-        const criteria: Criteria = { type: ALL_TYPES };
+            });
 
-        const model = createContentLibraryViewModel(items, locale, criteria);
+            expect(model.items.map((item) => item.id)).toEqual(['4', '3', '2']);
+        });
 
-        // Assert: no filtering, newest first
-        expect(model.items.map((item) => item.id)).toEqual(['2', '3', '1']);
-    });
+        it('filters content by search query', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                search: '  ACT ',
+            });
 
-    it('returns all-types option followed by distinct sorted types of all items', () => {
-        const items = [
-            buildContentItem({ id: '1', type: 'masterclass' }),
-            buildContentItem({ id: '2', type: 'lesson' }),
-            buildContentItem({ id: '3', type: 'lesson' }),
-            buildContentItem({ id: '4', type: 'recording' }),
-        ];
-        const criteria: Criteria = { type: 'lesson' };
+            expect(model.items.map((item) => item.id)).toEqual(['1', '4', '2']);
+        });
 
-        const model = createContentLibraryViewModel(items, locale, criteria);
+        it('filters content by type and search query simultaneously if both are active', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                type: 'lesson',
+                search: 'react',
+            });
 
-        // Assert: options come from all items, not only the filtered ones
-        expect(model.types).toEqual([
-            { value: ALL_TYPES, label: 'All types' },
-            { value: 'lesson', label: 'lesson' },
-            { value: 'masterclass', label: 'masterclass' },
-            { value: 'recording', label: 'recording' },
-        ]);
+            expect(model.items.map((item) => item.id)).toEqual(['4', '2']);
+        });
+
+        it('does not filter by type when "All types" is selected', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                type: ALL_TYPES,
+            });
+
+            expect(model.items.map((item) => item.id)).toEqual([
+                '1',
+                '4',
+                '3',
+                '2',
+            ]);
+        });
+
+        it('lists "All types" first, then each content type', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                type: 'lesson',
+            });
+
+            expect(model.types).toEqual([
+                { value: ALL_TYPES, label: 'All types' },
+                { value: 'lesson', label: 'lesson' },
+                { value: 'masterclass', label: 'masterclass' },
+            ]);
+        });
     });
 });

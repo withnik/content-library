@@ -20,7 +20,9 @@ export type TypeOption = { value: string; label: string };
 export type ContentLibraryViewModel = {
     title: string;
     types: TypeOption[];
+    selectedType: string;
     selectedTypeLabel: string;
+    searchQuery: string;
     items: {
         id: string;
         title: string;
@@ -31,13 +33,24 @@ export type ContentLibraryViewModel = {
     }[];
 };
 
-export type Criteria = { type?: string };
+export type Criteria = { type?: string; search?: string };
 
 const matchesType = (item: ContentItem, { type }: Criteria) =>
     !type || item.type === type;
 
+const matchesSearch = (item: ContentItem, { search }: Criteria) => {
+    if (!search) return true;
+    const query = search.trim().toLowerCase();
+    return (
+        item.title.toLowerCase().includes(query) ||
+        item.excerpt.toLowerCase().includes(query)
+    );
+};
+
 const filterItems = (items: ContentItem[], criteria: Criteria) =>
-    items.filter((item) => matchesType(item, criteria));
+    items.filter(
+        (item) => matchesType(item, criteria) && matchesSearch(item, criteria),
+    );
 
 const sortNewestFirst = (items: ContentItem[]) =>
     [...items].sort((a, b) =>
@@ -72,7 +85,9 @@ export function createContentLibraryViewModel(
     return {
         title: 'Content Library',
         types: getTypeOptions(items, locale),
+        selectedType: criteria.type ?? ALL_TYPES,
         selectedTypeLabel: criteria.type || ALL_TYPES_LABEL,
+        searchQuery: criteria.search ?? '',
         items: sortNewestFirst(filterItems(items, criteria)).map((item) => ({
             id: item.id,
             title: item.title,
