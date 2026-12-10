@@ -144,3 +144,54 @@ test('search library content by title and excerpt', async ({ mount }) => {
         ]);
     });
 });
+
+test('sort library content in newest-first or oldest-first order', async ({
+    mount,
+}) => {
+    const items = [
+        buildContentItem({
+            id: 'c_0001',
+            title: 'React hooks',
+            publishedAt: '2026-01-10',
+        }),
+        buildContentItem({
+            id: 'c_0002',
+            title: 'React at scale',
+            publishedAt: '2026-03-15',
+        }),
+        buildContentItem({
+            id: 'c_0003',
+            title: 'Testing basics',
+            publishedAt: '2026-02-20',
+        }),
+        buildContentItem({
+            id: 'c_0004',
+            title: 'React forms',
+            publishedAt: '2026-02-01',
+        }),
+    ];
+    const page = await mount('ContentLibraryPage/Default', {
+        props: { items, stored: { search: 'react', sort: 'oldest' } },
+    });
+    const searchInput = page.getByRole('searchbox', { name: 'Search content' });
+    const cardTitles = page.getByRole('listitem').getByRole('heading');
+
+    await test.step('see content restored in oldest-first order', async () => {
+        await expect(searchInput).toHaveValue('react');
+        await expect(cardTitles).toHaveText([
+            'React hooks',
+            'React forms',
+            'React at scale',
+        ]);
+    });
+
+    await test.step('see content in newest-first order after switching the sort', async () => {
+        await page.getByRole('button', { name: 'Sort: Oldest first' }).click();
+        await expect(searchInput).toHaveValue('react');
+        await expect(cardTitles).toHaveText([
+            'React at scale',
+            'React forms',
+            'React hooks',
+        ]);
+    });
+});
