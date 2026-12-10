@@ -95,15 +95,41 @@ describe('content library ViewModel', () => {
 
     describe('sorting', () => {
         const items = [
-            buildContentItem({ id: '1', publishedAt: '2026-05-19' }),
-            buildContentItem({ id: '2', publishedAt: '2026-09-29' }),
-            buildContentItem({ id: '3', publishedAt: '2026-06-24' }),
+            buildContentItem({
+                id: '1',
+                type: 'lesson',
+                title: 'React hooks',
+                publishedAt: '2026-05-19',
+            }),
+            buildContentItem({
+                id: '2',
+                type: 'masterclass',
+                title: 'React at scale',
+                publishedAt: '2026-09-29',
+            }),
+            buildContentItem({
+                id: '3',
+                type: 'lesson',
+                title: 'React testing',
+                publishedAt: '2026-06-24',
+            }),
+            buildContentItem({
+                id: '4',
+                type: 'lesson',
+                title: 'Shipping faster',
+                publishedAt: '2026-07-01',
+            }),
         ];
 
         it('sorts content newest first by default', () => {
             const model = createContentLibraryViewModel(items, locale);
 
-            expect(model.items.map((item) => item.id)).toEqual(['2', '3', '1']);
+            expect(model.items.map((item) => item.id)).toEqual([
+                '2',
+                '4',
+                '3',
+                '1',
+            ]);
         });
 
         it('sorts content oldest first', () => {
@@ -111,7 +137,22 @@ describe('content library ViewModel', () => {
                 sort: 'oldest',
             });
 
-            expect(model.items.map((item) => item.id)).toEqual(['1', '3', '2']);
+            expect(model.items.map((item) => item.id)).toEqual([
+                '1',
+                '3',
+                '4',
+                '2',
+            ]);
+        });
+
+        it('sorts the content left after type filter and search', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                type: 'lesson',
+                search: 'react',
+                sort: 'oldest',
+            });
+
+            expect(model.items.map((item) => item.id)).toEqual(['1', '3']);
         });
     });
 });
