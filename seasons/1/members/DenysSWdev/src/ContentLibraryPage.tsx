@@ -3,6 +3,7 @@ import {
     ActionMenu,
     Button,
     Heading,
+    IconButton,
     Link,
     PageHeader,
     Stack,
@@ -10,7 +11,7 @@ import {
     TextInput,
 } from '@primer/react';
 import { Blankslate } from '@primer/react/experimental';
-import { SearchIcon } from '@primer/octicons-react';
+import { SearchIcon, SortDescIcon } from '@primer/octicons-react';
 import type { ContentItem } from './ContentLibraryViewModelService.ts';
 import { useLibraryContent } from './useLibraryContent.ts';
 
@@ -62,6 +63,11 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
                         </ActionList>
                     </ActionMenu.Overlay>
                 </ActionMenu>
+
+                <IconButton
+                    icon={SortDescIcon}
+                    aria-label="Sort: Newest first"
+                />
             </Stack>
 
             {viewModel.items.length === 0 ? (
