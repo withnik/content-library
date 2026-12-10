@@ -11,7 +11,7 @@ import {
     TextInput,
 } from '@primer/react';
 import { Blankslate } from '@primer/react/experimental';
-import { SearchIcon, SortDescIcon } from '@primer/octicons-react';
+import { SearchIcon, SortAscIcon, SortDescIcon } from '@primer/octicons-react';
 import type { ContentItem } from './ContentLibraryViewModelService.ts';
 import { useLibraryContent } from './useLibraryContent.ts';
 
@@ -65,8 +65,13 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
                 </ActionMenu>
 
                 <IconButton
-                    icon={SortDescIcon}
-                    aria-label="Sort: Newest first"
+                    icon={
+                        viewModel.sortOrder === 'oldest'
+                            ? SortAscIcon
+                            : SortDescIcon
+                    }
+                    aria-label={viewModel.sortLabel}
+                    onClick={viewModel.toggleSort}
                 />
             </Stack>
 

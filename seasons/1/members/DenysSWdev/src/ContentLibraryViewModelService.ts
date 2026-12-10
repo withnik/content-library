@@ -23,6 +23,8 @@ export type ContentLibraryViewModel = {
     selectedType: string;
     selectedTypeLabel: string;
     searchQuery: string;
+    sortOrder: SortOrder;
+    sortLabel: string;
     items: {
         id: string;
         title: string;
@@ -34,6 +36,14 @@ export type ContentLibraryViewModel = {
 };
 
 export type SortOrder = 'newest' | 'oldest';
+
+export const isSortOrder = (value: string): value is SortOrder =>
+    value === 'newest' || value === 'oldest';
+
+const SORT_LABELS: Record<SortOrder, string> = {
+    newest: 'Sort: Newest first',
+    oldest: 'Sort: Oldest first',
+};
 
 export type Criteria = { type?: string; search?: string; sort?: SortOrder };
 
@@ -57,10 +67,7 @@ const filterItems = (items: ContentItem[], criteria: Criteria) =>
 const comparePublishDate = (a: ContentItem, b: ContentItem) =>
     a.publishedAt < b.publishedAt ? -1 : a.publishedAt > b.publishedAt ? 1 : 0;
 
-const sortByPublishDate = (
-    items: ContentItem[],
-    order: SortOrder = 'newest',
-) => {
+const sortByPublishDate = (items: ContentItem[], order: SortOrder) => {
     const direction = order === 'oldest' ? 1 : -1;
     return [...items].sort((a, b) => direction * comparePublishDate(a, b));
 };
@@ -85,6 +92,7 @@ export function createContentLibraryViewModel(
         year: 'numeric',
         timeZone: 'UTC',
     });
+    const sortOrder = criteria.sort ?? 'newest';
 
     return {
         title: 'Content Library',
@@ -92,16 +100,17 @@ export function createContentLibraryViewModel(
         selectedType: criteria.type ?? ALL_TYPES,
         selectedTypeLabel: criteria.type || ALL_TYPES_LABEL,
         searchQuery: criteria.search ?? '',
-        items: sortByPublishDate(
-            filterItems(items, criteria),
-            criteria.sort,
-        ).map((item) => ({
-            id: item.id,
-            title: item.title,
-            excerpt: item.excerpt,
-            type: item.type,
-            url: item.url,
-            date: dateFormatter.format(new Date(item.publishedAt)),
-        })),
+        sortOrder,
+        sortLabel: SORT_LABELS[sortOrder],
+        items: sortByPublishDate(filterItems(items, criteria), sortOrder).map(
+            (item) => ({
+                id: item.id,
+                title: item.title,
+                excerpt: item.excerpt,
+                type: item.type,
+                url: item.url,
+                date: dateFormatter.format(new Date(item.publishedAt)),
+            }),
+        ),
     };
 }
