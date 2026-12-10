@@ -105,5 +105,13 @@ describe('content library ViewModel', () => {
 
             expect(model.items.map((item) => item.id)).toEqual(['2', '3', '1']);
         });
+
+        it('sorts content oldest first', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                sort: 'oldest',
+            });
+
+            expect(model.items.map((item) => item.id)).toEqual(['1', '3', '2']);
+        });
     });
 });
