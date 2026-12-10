@@ -33,7 +33,9 @@ export type ContentLibraryViewModel = {
     }[];
 };
 
-export type Criteria = { type?: string; search?: string };
+export type SortOrder = 'newest' | 'oldest';
+
+export type Criteria = { type?: string; search?: string; sort?: SortOrder };
 
 const matchesType = (item: ContentItem, { type }: Criteria) =>
     !type || item.type === type;
@@ -52,14 +54,16 @@ const filterItems = (items: ContentItem[], criteria: Criteria) =>
         (item) => matchesType(item, criteria) && matchesSearch(item, criteria),
     );
 
-const sortNewestFirst = (items: ContentItem[]) =>
-    [...items].sort((a, b) =>
-        b.publishedAt < a.publishedAt
-            ? -1
-            : b.publishedAt > a.publishedAt
-              ? 1
-              : 0,
-    );
+const comparePublishDate = (a: ContentItem, b: ContentItem) =>
+    a.publishedAt < b.publishedAt ? -1 : a.publishedAt > b.publishedAt ? 1 : 0;
+
+const sortByPublishDate = (
+    items: ContentItem[],
+    order: SortOrder = 'newest',
+) => {
+    const direction = order === 'oldest' ? 1 : -1;
+    return [...items].sort((a, b) => direction * comparePublishDate(a, b));
+};
 
 const getTypeOptions = (items: ContentItem[], locale: string): TypeOption[] => {
     const types = Array.from(new Set(items.map((item) => item.type)));
@@ -88,7 +92,10 @@ export function createContentLibraryViewModel(
         selectedType: criteria.type ?? ALL_TYPES,
         selectedTypeLabel: criteria.type || ALL_TYPES_LABEL,
         searchQuery: criteria.search ?? '',
-        items: sortNewestFirst(filterItems(items, criteria)).map((item) => ({
+        items: sortByPublishDate(
+            filterItems(items, criteria),
+            criteria.sort,
+        ).map((item) => ({
             id: item.id,
             title: item.title,
             excerpt: item.excerpt,
