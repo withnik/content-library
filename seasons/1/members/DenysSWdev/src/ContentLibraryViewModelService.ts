@@ -66,12 +66,17 @@ const filterItems = (items: ContentItem[], criteria: Criteria) =>
         (item) => matchesType(item, criteria) && matchesSearch(item, criteria),
     );
 
-const comparePublishDate = (a: ContentItem, b: ContentItem) =>
+const sortByOldest = (a: ContentItem, b: ContentItem) =>
     a.publishedAt < b.publishedAt ? -1 : a.publishedAt > b.publishedAt ? 1 : 0;
 
+const sortByNewest = (a: ContentItem, b: ContentItem) => sortByOldest(b, a);
+
 const sortByPublishDate = (items: ContentItem[], order: SortOrder) => {
-    const direction = order === 'oldest' ? 1 : -1;
-    return [...items].sort((a, b) => direction * comparePublishDate(a, b));
+    if (order === 'oldest') {
+        return items.toSorted(sortByOldest);
+    }
+
+    return items.toSorted(sortByNewest);
 };
 
 const getTypeOptions = (items: ContentItem[], locale: string): TypeOption[] => {
