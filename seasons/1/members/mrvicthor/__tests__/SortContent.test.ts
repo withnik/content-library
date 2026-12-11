@@ -30,4 +30,14 @@ describe('sortContent', () => {
             '2025-01-01',
         ]);
     });
+
+    it('sorts oldest first', () => {
+        const result = sortContent('oldest', items);
+
+        expect(result.map((item) => item.publishedAt)).toEqual([
+            '2025-01-01',
+            '2025-06-01',
+            '2026-03-01',
+        ]);
+    });
 });
