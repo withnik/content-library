@@ -1,3 +1,5 @@
+import { SortAscIcon, SortDescIcon, type Icon } from '@primer/octicons-react';
+
 export type ContentItem = {
     id: string;
     title: string;
@@ -25,6 +27,7 @@ export type ContentLibraryViewModel = {
     searchQuery: string;
     sortOrder: SortOrder;
     sortLabel: string;
+    sortIcon: Icon;
     items: {
         id: string;
         title: string;
@@ -42,9 +45,11 @@ export const isSortOrder = (value: string): value is SortOrder =>
 
 const DEFAULT_SORT_ORDER: SortOrder = 'newest';
 
-const SORT_LABELS: Record<SortOrder, string> = {
-    newest: 'Sort: Newest first',
-    oldest: 'Sort: Oldest first',
+type SortOption = { label: string; icon: Icon };
+
+const SORT_OPTIONS: Record<SortOrder, SortOption> = {
+    newest: { label: 'Sort: Newest first', icon: SortDescIcon },
+    oldest: { label: 'Sort: Oldest first', icon: SortAscIcon },
 };
 
 export type Criteria = { type?: string; search?: string; sort?: SortOrder };
@@ -108,7 +113,8 @@ export function createContentLibraryViewModel(
         selectedTypeLabel: criteria.type || ALL_TYPES_LABEL,
         searchQuery: criteria.search ?? '',
         sortOrder,
-        sortLabel: SORT_LABELS[sortOrder],
+        sortLabel: SORT_OPTIONS[sortOrder].label,
+        sortIcon: SORT_OPTIONS[sortOrder].icon,
         items: sortByPublishDate(filterItems(items, criteria), sortOrder).map(
             (item) => ({
                 id: item.id,
