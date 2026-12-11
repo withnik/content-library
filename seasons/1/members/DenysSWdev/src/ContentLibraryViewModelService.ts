@@ -40,6 +40,8 @@ export type SortOrder = 'newest' | 'oldest';
 export const isSortOrder = (value: string): value is SortOrder =>
     value === 'newest' || value === 'oldest';
 
+const DEFAULT_SORT_ORDER: SortOrder = 'newest';
+
 const SORT_LABELS: Record<SortOrder, string> = {
     newest: 'Sort: Newest first',
     oldest: 'Sort: Oldest first',
@@ -92,7 +94,7 @@ export function createContentLibraryViewModel(
         year: 'numeric',
         timeZone: 'UTC',
     });
-    const sortOrder = criteria.sort ?? 'newest';
+    const sortOrder = criteria.sort ?? DEFAULT_SORT_ORDER;
 
     return {
         title: 'Content Library',
