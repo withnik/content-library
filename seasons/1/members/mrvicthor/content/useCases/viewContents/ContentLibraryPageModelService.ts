@@ -1,5 +1,5 @@
-import { type Content } from '../../domain/ContentService';
-import { sortByNewest } from '../../../helpers/sortByNewest';
+import { type Content, type SortOrder } from '../../domain/ContentService';
+import { sortContent } from '../../domain/sortContent';
 
 type ContentLibraryPageModel = {
     title: string;
@@ -27,6 +27,7 @@ export function createContentLibraryPageModel(
     items: Content[],
     filterBy: string,
     search: string,
+    sortBy: SortOrder = 'newest',
 ): ContentLibraryPageModel {
     const pageTitle = 'Content Library';
     const filterOptions = getFilterOptions(items);
@@ -50,7 +51,7 @@ export function createContentLibraryPageModel(
         : visibleItems;
     return {
         title: pageTitle,
-        items: sortByNewest(searchResult).map((item) => ({
+        items: sortContent(sortBy, searchResult).map((item) => ({
             id: item.id,
             title: item.title,
             excerpt: item.excerpt,

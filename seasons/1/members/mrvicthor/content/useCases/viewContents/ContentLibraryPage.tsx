@@ -8,6 +8,8 @@ import type { Content } from '../../domain/ContentService';
 import { useQueryParams } from '../../hooks/useQueryParams';
 import { useSearch } from '../../hooks/useSearch';
 import { SearchField } from '../../../src/components/SearchField';
+import { useSortBy } from '../../hooks/useSortBy';
+import SortButton from '../../../src/components/SortButton';
 
 type Props = {
     items: Content[];
@@ -16,11 +18,13 @@ type Props = {
 const ContentLibraryPage = ({ items }: Props) => {
     const [filterParam, setFilter] = useQueryParams('filter');
     const { search, handleSearch } = useSearch();
+    const { sortBy, handleSortBy } = useSortBy();
 
     const viewModel = createContentLibraryPageModel(
         items,
         filterParam ?? '',
         search,
+        sortBy,
     );
     return (
         <main className="flex flex-col gap-4 p-6">
@@ -44,6 +48,7 @@ const ContentLibraryPage = ({ items }: Props) => {
                     handleFilter={setFilter}
                     filterOptions={viewModel.filterOptions}
                 />
+                <SortButton sortBy={sortBy} handleSort={handleSortBy} />
             </form>
             {viewModel.items.length > 0 ? (
                 <ContentLibrary items={viewModel.items} />
