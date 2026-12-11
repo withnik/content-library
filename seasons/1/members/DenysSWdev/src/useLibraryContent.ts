@@ -21,9 +21,8 @@ export function useLibraryContent(items: ContentItem[]): LibraryContent {
         search: searchQuery,
         sort: isSortOrder(storedSort) ? storedSort : undefined,
     });
-    // Newest first is the default, so it's stored as '' (no key in the URL).
     const toggleSort = () =>
-        setSort(model.sortOrder === 'oldest' ? '' : 'oldest');
+        setSort(model.sortOrder === 'oldest' ? 'newest' : 'oldest');
 
     return { ...model, selectType, search, toggleSort };
 }
