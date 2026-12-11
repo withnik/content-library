@@ -1,3 +1,5 @@
+import { SortAscIcon, SortDescIcon, type Icon } from '@primer/octicons-react';
+
 export type ContentItem = {
     id: string;
     title: string;
@@ -23,6 +25,9 @@ export type ContentLibraryViewModel = {
     selectedType: string;
     selectedTypeLabel: string;
     searchQuery: string;
+    sortOrder: SortOrder;
+    sortLabel: string;
+    sortIcon: Icon;
     items: {
         id: string;
         title: string;
@@ -33,7 +38,21 @@ export type ContentLibraryViewModel = {
     }[];
 };
 
-export type Criteria = { type?: string; search?: string };
+export type SortOrder = 'newest' | 'oldest';
+
+export const isSortOrder = (value: string): value is SortOrder =>
+    value === 'newest' || value === 'oldest';
+
+const DEFAULT_SORT_ORDER: SortOrder = 'newest';
+
+type SortOption = { label: string; icon: Icon };
+
+const SORT_OPTIONS: Record<SortOrder, SortOption> = {
+    newest: { label: 'Sort: Newest first', icon: SortDescIcon },
+    oldest: { label: 'Sort: Oldest first', icon: SortAscIcon },
+};
+
+export type Criteria = { type?: string; search?: string; sort?: SortOrder };
 
 const matchesType = (item: ContentItem, { type }: Criteria) =>
     !type || item.type === type;
@@ -52,14 +71,18 @@ const filterItems = (items: ContentItem[], criteria: Criteria) =>
         (item) => matchesType(item, criteria) && matchesSearch(item, criteria),
     );
 
-const sortNewestFirst = (items: ContentItem[]) =>
-    [...items].sort((a, b) =>
-        b.publishedAt < a.publishedAt
-            ? -1
-            : b.publishedAt > a.publishedAt
-              ? 1
-              : 0,
-    );
+const sortByOldest = (a: ContentItem, b: ContentItem) =>
+    a.publishedAt < b.publishedAt ? -1 : a.publishedAt > b.publishedAt ? 1 : 0;
+
+const sortByNewest = (a: ContentItem, b: ContentItem) => sortByOldest(b, a);
+
+const sortByPublishDate = (items: ContentItem[], order: SortOrder) => {
+    if (order === 'oldest') {
+        return items.toSorted(sortByOldest);
+    }
+
+    return items.toSorted(sortByNewest);
+};
 
 const getTypeOptions = (items: ContentItem[], locale: string): TypeOption[] => {
     const types = Array.from(new Set(items.map((item) => item.type)));
@@ -81,6 +104,7 @@ export function createContentLibraryViewModel(
         year: 'numeric',
         timeZone: 'UTC',
     });
+    const sortOrder = criteria.sort ?? DEFAULT_SORT_ORDER;
 
     return {
         title: 'Content Library',
@@ -88,13 +112,18 @@ export function createContentLibraryViewModel(
         selectedType: criteria.type ?? ALL_TYPES,
         selectedTypeLabel: criteria.type || ALL_TYPES_LABEL,
         searchQuery: criteria.search ?? '',
-        items: sortNewestFirst(filterItems(items, criteria)).map((item) => ({
-            id: item.id,
-            title: item.title,
-            excerpt: item.excerpt,
-            type: item.type,
-            url: item.url,
-            date: dateFormatter.format(new Date(item.publishedAt)),
-        })),
+        sortOrder,
+        sortLabel: SORT_OPTIONS[sortOrder].label,
+        sortIcon: SORT_OPTIONS[sortOrder].icon,
+        items: sortByPublishDate(filterItems(items, criteria), sortOrder).map(
+            (item) => ({
+                id: item.id,
+                title: item.title,
+                excerpt: item.excerpt,
+                type: item.type,
+                url: item.url,
+                date: dateFormatter.format(new Date(item.publishedAt)),
+            }),
+        ),
     };
 }

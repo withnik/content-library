@@ -3,6 +3,7 @@ import {
     ActionMenu,
     Button,
     Heading,
+    IconButton,
     Link,
     PageHeader,
     Stack,
@@ -62,6 +63,12 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
                         </ActionList>
                     </ActionMenu.Overlay>
                 </ActionMenu>
+
+                <IconButton
+                    icon={viewModel.sortIcon}
+                    aria-label={viewModel.sortLabel}
+                    onClick={viewModel.toggleSort}
+                />
             </Stack>
 
             {viewModel.items.length === 0 ? (
