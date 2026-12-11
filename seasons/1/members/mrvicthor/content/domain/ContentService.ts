@@ -10,3 +10,5 @@ export type Content = {
     thumbnailUrl: string | null;
     space: string;
 };
+
+export type SortOrder = 'newest' | 'oldest';

@@ -12,7 +12,7 @@ const items = [
 
 describe('content library page model', () => {
     it('returns empty data when source data is not available', () => {
-        const result = createContentLibraryPageModel([], 'all', '');
+        const result = createContentLibraryPageModel([], 'all', '', 'newest');
         expect(result).toEqual({
             title: 'Content Library',
             items: [],
