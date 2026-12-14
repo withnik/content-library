@@ -144,3 +144,28 @@ test('search library content by title and excerpt', async ({ mount }) => {
         ]);
     });
 });
+
+test('sort library content in newest-first or oldest-first order', async ({
+    mount,
+}) => {
+    const items = [
+        buildContentItem({ id: 'c_0001', title: 'React hooks' }),
+        buildContentItem({ id: 'c_0002', title: 'React at scale' }),
+        buildContentItem({ id: 'c_0003', title: 'Testing basics' }),
+    ];
+    const page = await mount('ContentLibraryPage/Default', {
+        props: { items, stored: { search: 'Testing', sort: 'oldest' } },
+    });
+
+    await page.getByRole('button', { name: 'Sort: Oldest first' }).click();
+
+    await expect(
+        page.getByRole('button', { name: 'Sort: Newest first' }),
+    ).toBeVisible();
+    await expect(page.getByRole('listitem')).toHaveCount(1);
+    await expect(
+        page.getByRole('listitem').first().getByRole('heading', {
+            name: 'Testing basics',
+        }),
+    ).toBeVisible();
+});

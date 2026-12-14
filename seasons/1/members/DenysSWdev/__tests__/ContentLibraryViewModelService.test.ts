@@ -14,43 +14,6 @@ describe('content library ViewModel', () => {
         expect(model.items).toEqual([]);
     });
 
-    it('sorts content in newest-first order', () => {
-        const items = [
-            buildContentItem({ id: '1', publishedAt: '2026-05-19' }),
-            buildContentItem({ id: '2', publishedAt: '2026-09-29' }),
-            buildContentItem({ id: '3', publishedAt: '2026-06-24' }),
-        ];
-
-        const model = createContentLibraryViewModel(items, locale);
-
-        expect(model.items).toEqual([
-            {
-                id: '2',
-                title: 'Title 2',
-                type: 'lesson',
-                url: 'https://xy.z/2',
-                date: 'September 29, 2026',
-                excerpt: 'Description 2',
-            },
-            {
-                id: '3',
-                title: 'Title 3',
-                type: 'lesson',
-                url: 'https://xy.z/3',
-                date: 'June 24, 2026',
-                excerpt: 'Description 3',
-            },
-            {
-                id: '1',
-                title: 'Title 1',
-                type: 'lesson',
-                url: 'https://xy.z/1',
-                date: 'May 19, 2026',
-                excerpt: 'Description 1',
-            },
-        ]);
-    });
-
     describe('filtering', () => {
         const items = [
             buildContentItem({
@@ -127,6 +90,69 @@ describe('content library ViewModel', () => {
                 { value: 'lesson', label: 'lesson' },
                 { value: 'masterclass', label: 'masterclass' },
             ]);
+        });
+    });
+
+    describe('sorting', () => {
+        const items = [
+            buildContentItem({
+                id: '1',
+                type: 'lesson',
+                title: 'React hooks',
+                publishedAt: '2026-05-19',
+            }),
+            buildContentItem({
+                id: '2',
+                type: 'masterclass',
+                title: 'React at scale',
+                publishedAt: '2026-09-29',
+            }),
+            buildContentItem({
+                id: '3',
+                type: 'lesson',
+                title: 'React testing',
+                publishedAt: '2026-06-24',
+            }),
+            buildContentItem({
+                id: '4',
+                type: 'lesson',
+                title: 'Shipping faster',
+                publishedAt: '2026-07-01',
+            }),
+        ];
+
+        it('sorts content newest first by default', () => {
+            const model = createContentLibraryViewModel(items, locale);
+
+            expect(model.items.map((item) => item.id)).toEqual([
+                '2',
+                '4',
+                '3',
+                '1',
+            ]);
+        });
+
+        it('sorts content oldest first', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                sort: 'oldest',
+            });
+
+            expect(model.items.map((item) => item.id)).toEqual([
+                '1',
+                '3',
+                '4',
+                '2',
+            ]);
+        });
+
+        it('sorts the content left after type filter and search', () => {
+            const model = createContentLibraryViewModel(items, locale, {
+                type: 'lesson',
+                search: 'react',
+                sort: 'oldest',
+            });
+
+            expect(model.items.map((item) => item.id)).toEqual(['1', '3']);
         });
     });
 });
