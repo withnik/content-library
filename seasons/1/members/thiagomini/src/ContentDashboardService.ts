@@ -29,7 +29,11 @@ export interface ContentDashboardViewModelOptions {
     locale?: string;
     selectedType?: string | null;
     searchQuery?: string | null;
+    sortOrder?: SortOrder;
 }
+
+export const sortOrders = ['newest', 'oldest'] as const;
+export type SortOrder = (typeof sortOrders)[number];
 
 export const contentItems: readonly ContentItem[] = content.items;
 
@@ -62,7 +66,13 @@ export function createContentDashboardViewModel(
         items: items
             .filter(itemsMatchingFilters)
             .toSorted((firstItem, secondItem) =>
-                secondItem.publishedAt.localeCompare(firstItem.publishedAt),
+                options.sortOrder === 'oldest'
+                    ? firstItem.publishedAt.localeCompare(
+                          secondItem.publishedAt,
+                      )
+                    : secondItem.publishedAt.localeCompare(
+                          firstItem.publishedAt,
+                      ),
             )
             .map(({ publishedAt, ...item }) => ({
                 ...item,

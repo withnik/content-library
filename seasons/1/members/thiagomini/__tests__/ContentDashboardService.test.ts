@@ -34,6 +34,29 @@ describe('createContentDashboardViewModel', () => {
         ]);
     });
 
+    it('sorts oldest first without mutating the input and preserves ties', () => {
+        const items = Object.freeze([
+            anItem().with({ id: 'newest' }).publishedAt('2026-06-30').build(),
+            anItem().with({ id: 'oldest' }).publishedAt('2026-01-01').build(),
+            anItem().with({ id: 'same-day' }).publishedAt('2026-01-01').build(),
+        ]);
+
+        const viewModel = createContentDashboardViewModel(items, {
+            sortOrder: 'oldest',
+        });
+
+        expect(viewModel.items.map((item) => item.id)).toStrictEqual([
+            'oldest',
+            'same-day',
+            'newest',
+        ]);
+        expect(items.map((item) => item.id)).toStrictEqual([
+            'newest',
+            'oldest',
+            'same-day',
+        ]);
+    });
+
     it('derives types and filters the selected type before sorting', () => {
         const items = [
             anItem()
