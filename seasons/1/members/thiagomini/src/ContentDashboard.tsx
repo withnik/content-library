@@ -2,17 +2,40 @@ import {
     Button,
     FormControl,
     Heading,
+    IconButton,
     Label,
     Link,
     Select,
     Text,
     TextInput,
 } from '@primer/react';
-import { parseAsString, useQueryState } from 'nuqs';
+import { SortAscIcon, SortDescIcon } from '@primer/octicons-react';
+import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 import {
     createContentDashboardViewModel,
+    sortOrders,
     type ContentItem,
+    type SortOrder,
 } from './ContentDashboardService';
+
+function SortButton({
+    sortOrder,
+    onChange,
+}: {
+    sortOrder: SortOrder;
+    onChange: (sortOrder: SortOrder) => void;
+}) {
+    return (
+        <IconButton
+            icon={sortOrder === 'newest' ? SortDescIcon : SortAscIcon}
+            aria-label={`Sort: ${sortOrder === 'newest' ? 'Newest' : 'Oldest'} first`}
+            aria-description={`Activate to switch to ${sortOrder === 'newest' ? 'oldest' : 'newest'} first`}
+            onClick={() =>
+                onChange(sortOrder === 'newest' ? 'oldest' : 'newest')
+            }
+        />
+    );
+}
 
 interface ContentDashboardProps {
     items: readonly ContentItem[];
@@ -25,10 +48,15 @@ export function ContentDashboard({ items, locale }: ContentDashboardProps) {
         'search',
         parseAsString,
     );
+    const [sortOrder, setSortOrder] = useQueryState(
+        'sort',
+        parseAsStringLiteral(sortOrders).withDefault('newest'),
+    );
     const viewModel = createContentDashboardViewModel(items, {
         locale,
         selectedType: typeFilter,
         searchQuery,
+        sortOrder,
     });
 
     return (
@@ -64,6 +92,7 @@ export function ContentDashboard({ items, locale }: ContentDashboardProps) {
                         ))}
                     </Select>
                 </FormControl>
+                <SortButton sortOrder={sortOrder} onChange={setSortOrder} />
             </div>
 
             {viewModel.isEmpty() && (

@@ -113,6 +113,120 @@ describe('ContentDashboard', () => {
         );
     });
 
+    test('sorts the content', async ({ mount, page }) => {
+        const items = [
+            anItem()
+                .entitled('The new lesson')
+                .withType('lesson')
+                .publishedAt('2026-06-01')
+                .build(),
+            anItem()
+                .entitled('The old lesson')
+                .withType('lesson')
+                .publishedAt('2026-01-01')
+                .build(),
+            anItem()
+                .entitled('The recording')
+                .withType('recording')
+                .publishedAt('2026-03-01')
+                .build(),
+            anItem()
+                .entitled('Unrelated lesson')
+                .withType('lesson')
+                .publishedAt('2026-02-01')
+                .build(),
+        ];
+        const dashboard = await mount('ContentDashboard/Default', {
+            props: { items, locale: 'en-US' },
+            path: '?sort=oldest',
+        });
+        const search = dashboard.getByLabel('Search content by title');
+        const filter = dashboard.getByLabel('Filter content by type');
+        const titles = dashboard.getByRole('listitem').getByRole('heading');
+
+        await expect(
+            dashboard.getByRole('button', { name: 'Sort: Oldest first' }),
+        ).toBeVisible();
+        await expect(titles).toHaveText([
+            'The old lesson',
+            'Unrelated lesson',
+            'The recording',
+            'The new lesson',
+        ]);
+
+        await search.fill('the');
+        await expect(titles).toHaveText([
+            'The old lesson',
+            'The recording',
+            'The new lesson',
+        ]);
+        await filter.selectOption('lesson');
+        await expect(titles).toHaveText(['The old lesson', 'The new lesson']);
+
+        await dashboard
+            .getByRole('button', { name: 'Sort: Oldest first' })
+            .click();
+        await expect(titles).toHaveText(['The new lesson', 'The old lesson']);
+        await expect(filter).toHaveValue('lesson');
+        await expect(search).toHaveValue('the');
+
+        await search.fill('no match');
+        await expect(
+            dashboard.getByRole('heading', { name: 'No matching content' }),
+        ).toBeVisible();
+        await dashboard
+            .getByRole('button', { name: 'Sort: Newest first' })
+            .click();
+        await expect(
+            dashboard.getByRole('heading', { name: 'No matching content' }),
+        ).toBeVisible();
+        await expect(filter).toHaveValue('lesson');
+        await expect(search).toHaveValue('no match');
+
+        await search.fill('the');
+        await expect(titles).toHaveText(['The old lesson', 'The new lesson']);
+        await expect(page).toHaveURL(/sort=oldest/);
+        await expect(page).toHaveURL(/search=the/);
+        await expect(page).toHaveURL(/type=lesson/);
+
+        // The gallery cannot remount a story on reload, so verify persistence in the app.
+        await page.goto(`/${new URL(page.url()).search}`);
+        const appTitles = page.getByRole('listitem').getByRole('heading');
+        await expect(appTitles.first()).toBeVisible();
+        const sortedTitles = await appTitles.allTextContents();
+        await page.reload();
+        await expect(
+            page.getByRole('button', { name: 'Sort: Oldest first' }),
+        ).toBeVisible();
+        await expect(page.getByLabel('Filter content by type')).toHaveValue(
+            'lesson',
+        );
+        await expect(page.getByLabel('Search content by title')).toHaveValue(
+            'the',
+        );
+        await expect(appTitles).toHaveText(sortedTitles);
+
+        // Return to the unfiltered, default newest-first state.
+        await page.getByLabel('Search content by title').fill('');
+        await page.getByLabel('Filter content by type').selectOption('');
+        await page.getByRole('button', { name: 'Sort: Oldest first' }).click();
+        await expect(
+            page.getByRole('button', { name: 'Sort: Newest first' }),
+        ).toBeVisible();
+        await expect(page.getByLabel('Filter content by type')).toHaveValue('');
+        await expect(page.getByLabel('Search content by title')).toHaveValue(
+            '',
+        );
+        const defaultTitles = await appTitles.allTextContents();
+        expect(defaultTitles.length).toBeGreaterThan(sortedTitles.length);
+
+        await page.goto('/?sort=invalid');
+        await expect(
+            page.getByRole('button', { name: 'Sort: Newest first' }),
+        ).toBeVisible();
+        await expect(appTitles).toHaveText(defaultTitles);
+    });
+
     test.describe('Search', () => {
         test('searches content by title', async ({ mount }) => {
             // Given content items with different titles
