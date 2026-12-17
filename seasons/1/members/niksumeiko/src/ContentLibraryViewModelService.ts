@@ -18,6 +18,7 @@ export function createContentLibraryViewModel(
     locale: string,
     filterValue?: string | null,
     searchValue?: string | null,
+    sortValue?: string | null,
 ): ContentLibraryViewModel {
     const searchTerm = searchValue?.trim().toLowerCase() ?? '';
 
@@ -32,13 +33,6 @@ export function createContentLibraryViewModel(
         title: 'Content Library',
         filterOptions: [...new Set(items.map((item) => item.type))],
         items: [...items]
-            .sort((a, b) =>
-                b.publishedAt < a.publishedAt
-                    ? -1
-                    : b.publishedAt > a.publishedAt
-                      ? 1
-                      : 0,
-            )
             .filter((item) => (filterValue ? item.type === filterValue : true))
             .filter((item) =>
                 searchTerm
@@ -46,6 +40,15 @@ export function createContentLibraryViewModel(
                       item.excerpt.toLowerCase().includes(searchTerm)
                     : true,
             )
+            .sort((a, b) => {
+                const order =
+                    a.publishedAt < b.publishedAt
+                        ? -1
+                        : a.publishedAt > b.publishedAt
+                          ? 1
+                          : 0;
+                return sortValue === 'oldest' ? order : -order;
+            })
             .map((item) => ({
                 id: item.id,
                 title: item.title,

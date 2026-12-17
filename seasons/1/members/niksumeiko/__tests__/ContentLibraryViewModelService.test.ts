@@ -78,6 +78,33 @@ describe('content library ViewModel', () => {
                 excerpt: 'Description 1',
             },
         ]);
+
+        const oldestFirst = createContentLibraryViewModel(
+            items,
+            locale,
+            null,
+            null,
+            'oldest',
+        );
+        expect(oldestFirst.items.map((item) => item.id)).toEqual([
+            '1',
+            '3',
+            '2',
+        ]);
+        expect(items.map((item) => item.id)).toEqual(['1', '2', '3']);
+
+        const invalidSort = createContentLibraryViewModel(
+            items,
+            locale,
+            null,
+            null,
+            'invalid',
+        );
+        expect(invalidSort.items.map((item) => item.id)).toEqual([
+            '2',
+            '3',
+            '1',
+        ]);
     });
 
     it('returns model with filtered items', () => {
@@ -227,5 +254,60 @@ describe('content library ViewModel', () => {
         );
 
         expect(model.items.map((item) => item.id)).toEqual(['1']);
+    });
+
+    it('sorts the items matching both the filter and search', () => {
+        const items: ContentItem[] = [
+            {
+                id: 'new',
+                title: 'Tactics for leaders',
+                type: 'lesson',
+                durationSeconds: null,
+                url: 'https://xy.z/new',
+                publishedAt: '2026-09-29',
+                excerpt: 'Description',
+                thumbnailUrl: null,
+            },
+            {
+                id: 'old',
+                title: 'Tactics for teams',
+                type: 'lesson',
+                durationSeconds: null,
+                url: 'https://xy.z/old',
+                publishedAt: '2026-05-19',
+                excerpt: 'Description',
+                thumbnailUrl: null,
+            },
+            {
+                id: 'other-type',
+                title: 'Tactics masterclass',
+                type: 'masterclass',
+                durationSeconds: null,
+                url: 'https://xy.z/other-type',
+                publishedAt: '2026-01-01',
+                excerpt: 'Description',
+                thumbnailUrl: null,
+            },
+            {
+                id: 'other-search',
+                title: 'Leadership',
+                type: 'lesson',
+                durationSeconds: null,
+                url: 'https://xy.z/other-search',
+                publishedAt: '2026-01-01',
+                excerpt: 'Description',
+                thumbnailUrl: null,
+            },
+        ];
+
+        const model = createContentLibraryViewModel(
+            items,
+            'en-US',
+            'lesson',
+            'tactics',
+            'oldest',
+        );
+
+        expect(model.items.map((item) => item.id)).toEqual(['old', 'new']);
     });
 });
