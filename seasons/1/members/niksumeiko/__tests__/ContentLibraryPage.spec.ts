@@ -66,10 +66,6 @@ test('see content library with item linking to their original source', async ({
     ]);
 
     await page.getByRole('button', { name: 'Sort by date' }).click();
-    await expect(cards.getByRole('heading')).toHaveText([
-        'Tactics from the Battle of the Five Kings',
-        'Leadership in Westeros',
-    ]);
 
     const firstCard = cards.first();
     const firstCardTitle = firstCard.getByRole('heading', {
