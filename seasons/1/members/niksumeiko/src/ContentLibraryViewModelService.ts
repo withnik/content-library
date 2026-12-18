@@ -1,3 +1,4 @@
+import { SortAscIcon, SortDescIcon } from '@primer/octicons-react';
 import type { ContentItem } from './ContentLibraryPage';
 
 type ContentLibraryViewModel = {
@@ -11,6 +12,12 @@ type ContentLibraryViewModel = {
         date: string;
     }[];
     filterOptions: string[];
+    sort: {
+        i11yState: boolean;
+        description: string;
+        icon: typeof SortAscIcon | typeof SortDescIcon;
+        nextValue: 'newest' | 'oldest';
+    };
 };
 
 export function createContentLibraryViewModel(
@@ -21,6 +28,7 @@ export function createContentLibraryViewModel(
     sortValue?: string | null,
 ): ContentLibraryViewModel {
     const searchTerm = searchValue?.trim().toLowerCase() ?? '';
+    const oldestFirst = sortValue === 'oldest';
 
     const dateFormatter = new Intl.DateTimeFormat(locale, {
         day: 'numeric',
@@ -32,6 +40,12 @@ export function createContentLibraryViewModel(
     return {
         title: 'Content Library',
         filterOptions: [...new Set(items.map((item) => item.type))],
+        sort: {
+            i11yState: oldestFirst,
+            description: oldestFirst ? 'Oldest first' : 'Newest first',
+            icon: oldestFirst ? SortAscIcon : SortDescIcon,
+            nextValue: oldestFirst ? 'newest' : 'oldest',
+        },
         items: [...items]
             .filter((item) => (filterValue ? item.type === filterValue : true))
             .filter((item) =>
@@ -47,7 +61,7 @@ export function createContentLibraryViewModel(
                         : a.publishedAt > b.publishedAt
                           ? 1
                           : 0;
-                return sortValue === 'oldest' ? order : -order;
+                return oldestFirst ? order : -order;
             })
             .map((item) => ({
                 id: item.id,

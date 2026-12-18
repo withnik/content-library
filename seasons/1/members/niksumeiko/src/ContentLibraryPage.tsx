@@ -10,7 +10,7 @@ import {
     Text,
     TextInput,
 } from '@primer/react';
-import { SearchIcon, SortAscIcon, SortDescIcon } from '@primer/octicons-react';
+import { SearchIcon } from '@primer/octicons-react';
 import { useEffect, useEffectEvent, useState, type ChangeEvent } from 'react';
 import { createContentLibraryViewModel } from './ContentLibraryViewModelService.ts';
 import { useDebouncedCallback } from './useDebouncedCallback.ts';
@@ -38,7 +38,6 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
     const [filterValue, setFilterValue] = useQueryParam('type');
     const [searchValue, setSearchValue] = useQueryParam('q');
     const [sortValue, setSortValue] = useQueryParam('sort');
-    const oldestFirst = sortValue === 'oldest';
     const [searchInput, setSearchInput] = useState(searchValue ?? '');
     const commitSearch = useDebouncedCallback(
         (next: string) => setSearchValue(next.trim() || null),
@@ -69,6 +68,10 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
         searchValue,
         sortValue,
     );
+
+    function handleSortClick() {
+        setSortValue(viewModel.sort.nextValue);
+    }
 
     return (
         <main className="flex flex-col gap-4 p-6">
@@ -117,12 +120,10 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
                 </ActionMenu>
                 <IconButton
                     aria-label="Sort by date"
-                    aria-pressed={oldestFirst}
-                    description={oldestFirst ? 'Oldest first' : 'Newest first'}
-                    icon={oldestFirst ? SortAscIcon : SortDescIcon}
-                    onClick={() =>
-                        setSortValue(oldestFirst ? 'newest' : 'oldest')
-                    }
+                    aria-pressed={viewModel.sort.i11yState}
+                    description={viewModel.sort.description}
+                    icon={viewModel.sort.icon}
+                    onClick={handleSortClick}
                 />
             </div>
 
