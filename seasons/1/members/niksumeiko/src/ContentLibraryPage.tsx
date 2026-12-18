@@ -3,6 +3,7 @@ import {
     ActionMenu,
     Button,
     Heading,
+    IconButton,
     Link,
     PageHeader,
     Stack,
@@ -36,6 +37,7 @@ export type ContentLibraryPageProps = {
 export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
     const [filterValue, setFilterValue] = useQueryParam('type');
     const [searchValue, setSearchValue] = useQueryParam('q');
+    const [sortValue, setSortValue] = useQueryParam('sort');
     const [searchInput, setSearchInput] = useState(searchValue ?? '');
     const commitSearch = useDebouncedCallback(
         (next: string) => setSearchValue(next.trim() || null),
@@ -64,7 +66,12 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
         navigator.language,
         filterValue,
         searchValue,
+        sortValue,
     );
+
+    function handleSortClick() {
+        setSortValue(viewModel.sort.nextValue);
+    }
 
     return (
         <main className="flex flex-col gap-4 p-6">
@@ -74,37 +81,51 @@ export function ContentLibraryPage({ items }: ContentLibraryPageProps) {
                 </PageHeader.TitleArea>
             </PageHeader>
 
-            <TextInput
-                type="search"
-                aria-label="Search by title or excerpt"
-                placeholder="Search by title or excerpt"
-                leadingVisual={SearchIcon}
-                value={searchInput}
-                onChange={handleSearchChange}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="min-w-48 flex-1">
+                    <TextInput
+                        block
+                        type="search"
+                        aria-label="Search by title or excerpt"
+                        placeholder="Search by title or excerpt"
+                        leadingVisual={SearchIcon}
+                        value={searchInput}
+                        onChange={handleSearchChange}
+                    />
+                </div>
 
-            <ActionMenu>
-                <ActionMenu.Button>{filterValue ?? 'All'}</ActionMenu.Button>
-                <ActionMenu.Overlay>
-                    <ActionList selectionVariant="single">
-                        <ActionList.Item
-                            selected={filterValue === null}
-                            onSelect={() => setFilterValue(null)}
-                        >
-                            All
-                        </ActionList.Item>
-                        {viewModel.filterOptions.map((option) => (
+                <ActionMenu>
+                    <ActionMenu.Button>
+                        {filterValue ?? 'All'}
+                    </ActionMenu.Button>
+                    <ActionMenu.Overlay>
+                        <ActionList selectionVariant="single">
                             <ActionList.Item
-                                key={option}
-                                selected={filterValue === option}
-                                onSelect={() => setFilterValue(option)}
+                                selected={filterValue === null}
+                                onSelect={() => setFilterValue(null)}
                             >
-                                {option}
+                                All
                             </ActionList.Item>
-                        ))}
-                    </ActionList>
-                </ActionMenu.Overlay>
-            </ActionMenu>
+                            {viewModel.filterOptions.map((option) => (
+                                <ActionList.Item
+                                    key={option}
+                                    selected={filterValue === option}
+                                    onSelect={() => setFilterValue(option)}
+                                >
+                                    {option}
+                                </ActionList.Item>
+                            ))}
+                        </ActionList>
+                    </ActionMenu.Overlay>
+                </ActionMenu>
+                <IconButton
+                    aria-label="Sort by date"
+                    aria-pressed={viewModel.sort.i11yState}
+                    description={viewModel.sort.description}
+                    icon={viewModel.sort.icon}
+                    onClick={handleSortClick}
+                />
+            </div>
 
             {viewModel.items.length === 0 ? (
                 <Text as="p" className="text-center text-gray-500">
